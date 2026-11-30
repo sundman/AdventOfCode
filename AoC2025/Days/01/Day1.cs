@@ -16,7 +16,13 @@ namespace ConsoleApp
         {
 
             var filename = Debugger.IsAttached ? "Example.txt" : "Input.txt";
-            var data = File.ReadAllLines($"days/{GetType().Name.Substring(3)}/{filename}");
+            var dirName = GetType().Name.Substring(3); // "01"
+            var path = Path.Combine(AppContext.BaseDirectory, "Days", dirName, filename);
+
+            if (!File.Exists(path))
+                throw new FileNotFoundException($"Input file not found: {path}");
+
+            var data = File.ReadAllLines(path);
 
             foreach (var line in data)
             {

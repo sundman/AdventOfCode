@@ -9,7 +9,7 @@ using Google.OrTools.ConstraintSolver;
 
 namespace ConsoleApp
 {
-    internal class Day10 : IDay
+    internal class Day10x// : IDay
     {
         private class IntArrayComparer : IEqualityComparer<ushort[]>
         {
