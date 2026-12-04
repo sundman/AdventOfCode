@@ -1,26 +1,25 @@
 using ConsoleApp;
 using System.Diagnostics;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 internal class Day03 : IDay
 {
     public decimal Part1()
     {
-        int size = input.GetLength(0);
+        int gridSize = grid.GetLength(0);
         int count = 0;
-        for (int y = 0; y < size; y++)
+        for (int col = 0; col < gridSize; col++)
         {
-            for (int t1 = 0; t1 < size; t1++)
+            for (int topRow = 0; topRow < gridSize; topRow++)
             {
-                if (!input[t1, y]) continue;
-                for (int t2 = t1 + 1; t2 < size; t2++)
+                if (!grid[topRow, col]) continue;
+                for (int bottomRow = topRow + 1; bottomRow < gridSize; bottomRow++)
                 {
-                    if (!input[t2, y]) continue;
+                    if (!grid[bottomRow, col]) continue;
 
-                    var sqSize = t2 - t1;
-                    var ny = y + sqSize;
+                    var sideLength = bottomRow - topRow;
+                    var rightCol = col + sideLength;
 
-                    if (ny < size && input[t1, ny] && input[t2, ny])
+                    if (rightCol < gridSize && grid[topRow, rightCol] && grid[bottomRow, rightCol])
                         count++;
                 }
             }
@@ -31,17 +30,23 @@ internal class Day03 : IDay
     public decimal Part2()
     {
         int count = 0;
-        var pts = pointArr;
-        for (int i = 0; i < pts.Length; i++)
+        var trees = treeArray;
+        var g = grid;
+        int gridSize = size;
+        for (int i = 0; i < trees.Length; i++)
         {
-            int x1 = pts[i] >> 16, y1 = pts[i] & 0xFFFF;
-            for (int j = i + 1; j < pts.Length; j++)
+            int row1 = trees[i] >> 16, col1 = trees[i] & 0xFFFF;
+            for (int j = i + 1; j < trees.Length; j++)
             {
-                int x2 = pts[j] >> 16, y2 = pts[j] & 0xFFFF;
-                int dx = x2 - x1, dy = y2 - y1;
+                int row2 = trees[j] >> 16, col2 = trees[j] & 0xFFFF;
+                int dRow = row2 - row1, dCol = col2 - col1;
 
-                if (pointSet.Contains((x1 - dy) << 16 | (y1 + dx)) &&
-                    pointSet.Contains((x2 - dy) << 16 | (y2 + dx)))
+                int cornerRow3 = row1 - dCol, cornerCol3 = col1 + dRow;
+                int cornerRow4 = row2 - dCol, cornerCol4 = col2 + dRow;
+
+                if ((uint)cornerRow3 < (uint)gridSize && (uint)cornerCol3 < (uint)gridSize &&
+                    (uint)cornerRow4 < (uint)gridSize && (uint)cornerCol4 < (uint)gridSize &&
+                    g[cornerRow3, cornerCol3] && g[cornerRow4, cornerCol4])
                     count++;
             }
         }
@@ -49,10 +54,9 @@ internal class Day03 : IDay
     }
 
 
-    bool[,] input;
+    bool[,] grid;
     int size;
-    HashSet<int> pointSet;
-    int[] pointArr;
+    int[] treeArray;
 
     public void ReadInput()
     {
@@ -60,18 +64,18 @@ internal class Day03 : IDay
         var data = File.ReadAllLines($"days/{GetType().Name.Substring(3)}/{filename}");
 
         size = data.Length;
-        input = new bool[size, size];
-        pointSet = new HashSet<int>();
+        grid = new bool[size, size];
+        var trees = new List<int>();
 
-        for (int x = 0; x < size; x++)
+        for (int row = 0; row < size; row++)
         {
-            for (int y = 0; y < size; y++)
-                if (data[x][y] == '#')
+            for (int col = 0; col < size; col++)
+                if (data[row][col] == '#')
                 {
-                    input[x, y] = true;
-                    pointSet.Add(x << 16 | y);
+                    grid[row, col] = true;
+                    trees.Add(row << 16 | col);
                 }
         }
-        pointArr = pointSet.ToArray();
+        treeArray = trees.ToArray();
     }
 }
