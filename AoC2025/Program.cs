@@ -16,6 +16,13 @@ foreach (var day in days.OrderBy(x => x.Name))
 {
     var inst = (IDay)Activator.CreateInstance(day);
 
+    var filename = Debugger.IsAttached ? "Example.txt" : "Input.txt";
+    var dirName = day.Name.Substring(3); // "01"
+    var path = Path.Combine(AppContext.BaseDirectory, "Days", dirName, filename);
+
+    if (!File.Exists(path))
+        continue;
+
     var timer = new Stopwatch();
     timer.Start();
     inst.ReadInput();
